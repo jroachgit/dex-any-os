@@ -4,7 +4,8 @@ title DeX on Windows - scrcpy launcher
 color 0B
 
 set "LAUNCHER_DIR=%~dp0"
-set "CONFIG_DIR=%LOCALAPPDATA%\DeXonWindows"
+set "CONFIG_DIR=%LOCALAPPDATA%\dex-any-os"
+set "LEGACY_SETTINGS_FILE=%LOCALAPPDATA%\DeXonWindows\settings.txt"
 set "PRESETS=123456789A"
 set "BASE_FLAGS=--mouse=uhid --keyboard=uhid -b 25M -S --keep-active"
 set "DEFAULT_PRESET=2"
@@ -144,11 +145,13 @@ for %%K in (!MOUSE_HOTKEY!) do set "HOTKEY_NAME=!HOTKEY_NAME_%%K!"
 exit /b 0
 
 :LOAD_SETTINGS
-if not exist "!CONFIG_DIR!\settings.txt" exit /b 0
+set "READ_SETTINGS_FILE=!CONFIG_DIR!\settings.txt"
+if not exist "!READ_SETTINGS_FILE!" set "READ_SETTINGS_FILE=!LEGACY_SETTINGS_FILE!"
+if not exist "!READ_SETTINGS_FILE!" exit /b 0
 set "SAVED_PRESET="
 set "NEW_TIMEOUT="
 set "SAVED_HOTKEY="
-<"!CONFIG_DIR!\settings.txt" (
+<"!READ_SETTINGS_FILE!" (
     set /p "SAVED_PRESET="
     set /p "NEW_TIMEOUT="
     set /p "SAVED_HOTKEY="

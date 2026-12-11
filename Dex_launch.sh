@@ -2,9 +2,11 @@
 
 script_dir=$(cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P) || exit 1
 hotkeys=(ralt lalt rctrl lctrl rsuper lsuper)
+legacy_settings_file=
 case "$(uname -s)" in
     Darwin)
-        config_dir="$HOME/Library/Application Support/DeXAnyOS"
+        config_dir="$HOME/Library/Application Support/dex-any-os"
+        legacy_settings_file="$HOME/Library/Application Support/DeXAnyOS/settings.txt"
         default_hotkey=lctrl
         hotkey_labels=('Right Option' 'Left Option' 'Right Control' 'Left Control' 'Right Command' 'Left Command')
         install_guide=https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md
@@ -44,13 +46,16 @@ valid_timeout() {
 }
 
 load_settings() {
-    local saved_preset saved_timeout saved_hotkey
-    [[ -r $settings_file && -f $settings_file ]] || return 0
+    local saved_preset saved_timeout saved_hotkey source_file=$settings_file
+    if [[ ! -e $source_file && -n $legacy_settings_file ]]; then
+        source_file=$legacy_settings_file
+    fi
+    [[ -r $source_file && -f $source_file ]] || return 0
     {
         IFS= read -r saved_preset
         IFS= read -r saved_timeout
         IFS= read -r saved_hotkey
-    } < "$settings_file"
+    } < "$source_file"
     case $saved_preset in
         [1-9A]) default_preset=$saved_preset ;;
     esac

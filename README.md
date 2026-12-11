@@ -85,9 +85,11 @@ Press **S** on the main menu to change the default preset, startup timeout, or m
 
 | OS | Settings file |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\DeXonWindows\settings.txt` |
-| macOS | `~/Library/Application Support/DeXAnyOS/settings.txt` |
+| Windows | `%LOCALAPPDATA%\dex-any-os\settings.txt` |
+| macOS | `~/Library/Application Support/dex-any-os/settings.txt` |
 | Linux | `~/.config/dex-any-os/settings.txt` or `$XDG_CONFIG_HOME/dex-any-os/settings.txt` |
+
+If you used an earlier launcher on Windows or macOS, it reads your old settings until you save settings in the new location.
 
 After scrcpy closes, you can retry the same mode, return to the menu, or exit.
 
