@@ -10,6 +10,8 @@ Run Samsung DeX in a window on your Windows PC with a single batch launcher. Sam
 
 If WinGet is unavailable, install [Microsoft App Installer](https://apps.microsoft.com/detail/9nblggh4nns1), or download the [official Windows scrcpy ZIP](https://github.com/Genymobile/scrcpy/releases/latest) and extract its contents so that `scrcpy\scrcpy.exe` sits beside the batch file. Keep the other files from the ZIP alongside `scrcpy.exe`. Use a current release, such as scrcpy 5.0.1, because the launcher uses the `--keep-active` option. [scrcpy Windows installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/windows.md)
 
+When scrcpy is found on PATH, the launcher quietly checks the WinGet catalog once per session. If WinGet finds an update, the launcher prints a short notice and continues. To install the update, run `winget upgrade --id Genymobile.scrcpy --exact --source winget`. For a portable copy beside the launcher, download and extract a newer ZIP when you want to update it.
+
 ## Display presets
 
 | Key | Mode | Resolution | Density |

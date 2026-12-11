@@ -173,7 +173,7 @@ exit /b 0
 
 :FIND_OR_INSTALL_SCRCPY
 call :FIND_SCRCPY_ON_PATH
-if defined SCRCPY_EXE exit /b 0
+if defined SCRCPY_EXE goto CHECK_SCRCPY_UPDATE
 for %%P in ("" "scrcpy\" "scrcpy\scrcpy\") do (
     if exist "!LAUNCHER_DIR!%%~Pscrcpy.exe" (
         set "SCRCPY_EXE=!LAUNCHER_DIR!%%~Pscrcpy.exe"
@@ -184,7 +184,7 @@ for %%P in ("" "scrcpy\" "scrcpy\scrcpy\") do (
 rem An older console may have opened before WinGet updated the persistent PATH.
 call :REFRESH_PATH
 call :FIND_SCRCPY_ON_PATH
-if defined SCRCPY_EXE exit /b 0
+if defined SCRCPY_EXE goto CHECK_SCRCPY_UPDATE
 
 where.exe /q "$PATH:winget.exe"
 if errorlevel 1 (
@@ -206,6 +206,15 @@ echo WinGet returned !INSTALL_EXIT_CODE!, and scrcpy.exe could not be found on P
 echo If installation succeeded, reopen the launcher from a new terminal.
 echo Manual setup: https://github.com/Genymobile/scrcpy/blob/master/doc/windows.md
 exit /b 1
+
+:CHECK_SCRCPY_UPDATE
+rem A missing package, unavailable catalog, or missing WinGet must not block launch.
+for /f "delims=" %%W in ('where.exe "$PATH:winget.exe" 2^>nul') do (
+    "%%W" list --id Genymobile.scrcpy --exact --source winget --upgrade-available --disable-interactivity 2>nul | findstr.exe /i /l /c:" Genymobile.scrcpy " >nul
+    if not errorlevel 1 echo A scrcpy update is available through WinGet.
+    exit /b 0
+)
+exit /b 0
 
 :FIND_SCRCPY_ON_PATH
 for /f "delims=" %%P in ('where.exe "$PATH:scrcpy.exe" 2^>nul') do (
