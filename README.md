@@ -11,22 +11,26 @@ Run Samsung DeX in a window on Windows, macOS, or Linux. Samsung dropped support
 2. On your phone, enable **Developer options** and **USB debugging**. Connect it with a USB data cable, unlock the phone, and accept the USB debugging prompt.
 3. Follow the instructions for your operating system, then choose a display preset.
 
+Use **scrcpy 4.0 or newer**. The launchers rely on `--keep-active`, which was added in 4.0. [scrcpy 4.0 release notes](https://github.com/Genymobile/scrcpy/releases/tag/v4.0)
+
 ### Windows
 
 On Windows 10 or 11, download [`Dex_launch.bat`](Dex_launch.bat) and double-click it. The launcher uses an existing scrcpy copy or installs it through WinGet when needed. WinGet adds scrcpy to your user PATH, and the launcher refreshes its PATH so it can continue in the same window.
 
-If WinGet is unavailable, install [Microsoft App Installer](https://apps.microsoft.com/detail/9nblggh4nns1), or download the [official Windows scrcpy ZIP](https://github.com/Genymobile/scrcpy/releases/latest) and extract its contents so that `scrcpy\scrcpy.exe` sits beside the batch file. Keep the other files from the ZIP alongside `scrcpy.exe`. Use a current release, such as scrcpy 5.0.1, because the launcher uses the `--keep-active` option. [scrcpy Windows installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/windows.md)
+If WinGet is unavailable, install [Microsoft App Installer](https://apps.microsoft.com/detail/9nblggh4nns1), or download the [official Windows scrcpy ZIP](https://github.com/Genymobile/scrcpy/releases/latest) and extract its contents so that `scrcpy\scrcpy.exe` sits beside the batch file. Keep the other files from the ZIP alongside `scrcpy.exe`. [scrcpy Windows installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/windows.md)
 
 When scrcpy is found on PATH, the launcher quietly checks the WinGet catalog once per session. If WinGet finds an update, the launcher prints a short notice and continues. To install the update, run `winget upgrade --id Genymobile.scrcpy --exact --source winget`. For a portable copy beside the launcher, download and extract a newer ZIP when you want to update it.
 
 ### macOS
 
-Install scrcpy and Android Debug Bridge (ADB) with Homebrew. Skip the ADB command if `adb` is already on PATH. [scrcpy macOS installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md)
+With **Homebrew**, install scrcpy and Android Debug Bridge (ADB). Skip the second command if `adb` is already on PATH. Update scrcpy later with `brew update && brew upgrade scrcpy`. [Homebrew scrcpy formula](https://formulae.brew.sh/formula/scrcpy)
 
 ```bash
 brew install scrcpy
 brew install --cask android-platform-tools
 ```
+
+With **MacPorts**, run `sudo port install scrcpy`. MacPorts sets up ADB as well. To update scrcpy, run `sudo port selfupdate && sudo port upgrade scrcpy`. [scrcpy macOS installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md) · [MacPorts scrcpy package](https://ports.macports.org/port/scrcpy/)
 
 Download [`Dex_launch.sh`](Dex_launch.sh), open Terminal, and change to the folder containing the script. For example, if you saved it in Downloads, run these commands.
 
@@ -37,7 +41,20 @@ bash Dex_launch.sh
 
 ### Linux
 
-Install a current scrcpy release and make sure `scrcpy` and `adb` are available on PATH. Some distribution packages are too old for the flags the launcher uses. If needed, use Genymobile’s official release for your architecture or follow its installation guide. [scrcpy Linux installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/linux.md)
+Linux packages vary by distribution and release. Pick one installation method below. If you install scrcpy through a package manager, check the installed version with `scrcpy --version`.
+
+| Platform or package format | Install | Availability |
+| --- | --- | --- |
+| Arch Linux | `sudo pacman -S scrcpy` | Arch Extra includes scrcpy and pulls in `android-tools` for ADB. [Arch package](https://archlinux.org/packages/extra/x86_64/scrcpy/) |
+| Fedora RPM | `sudo dnf copr enable zeno/scrcpy`, then `sudo dnf install scrcpy` | Genymobile documents this community COPR repository. Check the installed version for your Fedora release. [scrcpy Linux installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/linux.md) |
+| Debian, Ubuntu, and derivatives (.deb) | `sudo apt update`, then `apt-cache policy scrcpy`. If the candidate is 4.0 or newer, run `sudo apt install scrcpy adb`. | As of 11 December 2026, Ubuntu 26.10 and Debian testing and unstable list compatible versions. Ubuntu 22.04, 24.04, and 26.04 LTS and Debian 13 backports list older versions. Derivatives may inherit those versions. [Ubuntu package versions](https://packages.ubuntu.com/search?keywords=scrcpy) · [Debian package versions](https://packages.debian.org/search?keywords=scrcpy) |
+| Gentoo | `sudo emerge --ask app-mobilephone/scrcpy` | Availability depends on your architecture and package keywords. [Gentoo package](https://packages.gentoo.org/packages/app-mobilephone/scrcpy) |
+| Snap | `sudo snap install scrcpy` | The Snap Store offers a community-maintained build. The launcher can use it if `scrcpy` is on PATH and the installed version is 4.0 or newer. [Snap Store listing](https://snapcraft.io/scrcpy) |
+| Flatpak | Use one of the other options for this launcher. | Genymobile’s Linux guide lists no official Flatpak. Flathub has separate apps that use scrcpy internally. The launcher needs a callable `scrcpy` command. [scrcpy Linux installation guide](https://github.com/Genymobile/scrcpy/blob/master/doc/linux.md) · [Example Flathub app](https://flathub.org/en/apps/io.github.IshuSinghSE.aurynk) |
+
+To update, use your package manager. Run `sudo apt update && sudo apt install --only-upgrade scrcpy` on Debian or Ubuntu, `sudo dnf upgrade scrcpy` on Fedora, or `sudo snap refresh scrcpy` for Snap. On Arch, scrcpy updates with the rest of the system when you run `sudo pacman -Syu`.
+
+If your Linux package is too old or unavailable, use the [official Linux x86-64 archive](https://github.com/Genymobile/scrcpy/releases/latest) on a 64-bit Intel or AMD system. Extract the archive into a folder named `scrcpy` beside the launcher so that the executable is at `scrcpy/scrcpy`. Keep the other archive files alongside it. On ARM64 Linux, [Homebrew packages scrcpy](https://formulae.brew.sh/formula/scrcpy) via `brew install scrcpy`. Install ADB through your distribution if it is missing, for example with `sudo apt install adb` on Debian or Ubuntu. Genymobile also documents [building from source](https://github.com/Genymobile/scrcpy/blob/master/doc/build.md).
 
 Download [`Dex_launch.sh`](Dex_launch.sh) and run it from a terminal in the download folder.
 
@@ -45,7 +62,7 @@ Download [`Dex_launch.sh`](Dex_launch.sh) and run it from a terminal in the down
 bash Dex_launch.sh
 ```
 
-On macOS and Linux you can also extract an official scrcpy archive into a folder named `scrcpy` beside the launcher, with the executable at `scrcpy/scrcpy`. Keep the other archive files alongside it. Update scrcpy using the same installation method.
+The same archive layout works with the [official macOS builds](https://github.com/Genymobile/scrcpy/blob/master/doc/macos.md). The shell launcher prefers a compatible scrcpy on PATH and falls back to the archive beside it if needed. Update scrcpy through the package manager you used or extract a newer archive into the same folder.
 
 ## Display presets
 

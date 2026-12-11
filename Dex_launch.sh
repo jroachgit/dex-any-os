@@ -171,23 +171,16 @@ settings_menu() {
 
 find_scrcpy() {
     local candidate help
-    candidate=$(type -P scrcpy)
-    if [[ -z $candidate && -x $script_dir/scrcpy/scrcpy ]]; then
-        candidate="$script_dir/scrcpy/scrcpy"
-    fi
-    if [[ -z $candidate ]]; then
-        printf 'scrcpy was not found. Install it on PATH or unpack the official release beside this script as scrcpy/scrcpy.\n%s\n' "$install_guide" >&2
-        return 1
-    fi
-    if ! help=$("$candidate" --help); then
-        printf 'Could not run scrcpy at %s. Check your installation.\n%s\n' "$candidate" "$install_guide" >&2
-        return 1
-    fi
-    if [[ $help != *--new-display* || $help != *--keep-active* ]]; then
-        printf 'Update scrcpy to a release with --new-display and --keep-active.\n%s\n' "$install_guide" >&2
-        return 1
-    fi
-    scrcpy_path=$candidate
+    for candidate in "$(type -P scrcpy)" "$script_dir/scrcpy/scrcpy"; do
+        [[ -x $candidate ]] || continue
+        help=$("$candidate" --help 2>/dev/null) || continue
+        if [[ $help == *--new-display* && $help == *--keep-active* ]]; then
+            scrcpy_path=$candidate
+            return 0
+        fi
+    done
+    printf 'Install scrcpy 4.0 or newer on PATH, or unpack the official release beside this script as scrcpy/scrcpy.\n%s\n' "$install_guide" >&2
+    return 1
 }
 
 launch_preset() {
