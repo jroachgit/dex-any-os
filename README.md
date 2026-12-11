@@ -2,6 +2,9 @@
 
 Run Samsung DeX in a window on your Windows PC with a single batch launcher. Samsung dropped support for the much-loved native **DeX for PC** app on Galaxy devices running One UI 7 and later. This launcher uses [scrcpy](https://github.com/Genymobile/scrcpy) to create a virtual external monitor on your Galaxy device, emulating an attached display. The phone runs DeX on that display and scrcpy streams it to Windows, where you can control it with your keyboard and mouse. [Samsung’s DeX for PC support notice](https://www.samsung.com/au/support/apps-services/changes-connecting-mobile-devices-to-pc/)
 
+> [!TIP]
+> **Tap Right Alt to get your mouse back.** If the pointer is stuck inside DeX, press and release **Right Alt** by itself. Then click another Windows window or press **Left Alt + Tab** to switch apps. Click inside scrcpy when you want to control DeX again. [scrcpy mouse capture](https://github.com/Genymobile/scrcpy/blob/master/doc/mouse.md#physical-mouse-simulation)
+
 ## Getting started
 
 1. Use a Windows 10 or 11 PC and a Galaxy device that supports DeX on an external display. Whether DeX opens on a virtual display depends on your device and One UI version.
@@ -33,9 +36,8 @@ Press **S** on the main menu to change the default preset or the startup timeout
 
 After scrcpy closes, you can retry the same mode, return to the menu, or exit.
 
-### Mouse capture and keyboard shortcuts
+### Keyboard shortcuts
 
-- **Switch back to Windows.** Tap and release **Right Alt** by itself to free the mouse. Then click another window or press **Left Alt + Tab** to move keyboard focus. Click inside scrcpy to capture the mouse again. [scrcpy mouse capture](https://github.com/Genymobile/scrcpy/blob/master/doc/mouse.md#physical-mouse-simulation) · [Windows keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows)
 - **Send shortcuts to Android.** When scrcpy has keyboard focus, it forwards typing and app shortcuts such as **Ctrl+C**, **Ctrl+V**, and **Ctrl+Z** to the active Android app. Windows can intercept system shortcuts such as **Alt+Tab** and **Win+D**. [scrcpy keyboard shortcuts](https://github.com/Genymobile/scrcpy/blob/master/doc/shortcuts.md) · [Windows keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows)
 - **Control scrcpy.** Use **Right Alt + F** to toggle fullscreen, **Right Alt + S** for the Android app switcher, or **Right Alt + K** to open Android’s physical keyboard settings and match the layout to your PC. [scrcpy keyboard shortcuts](https://github.com/Genymobile/scrcpy/blob/master/doc/shortcuts.md)
 
