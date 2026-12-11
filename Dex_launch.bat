@@ -3,13 +3,21 @@ setlocal EnableExtensions DisableDelayedExpansion
 title DeX on Windows - scrcpy launcher
 color 0B
 
+rem Edit these values to configure preset X.
+set "CUSTOM_RESOLUTION=1920x1080"
+set "CUSTOM_DPI=160"
+set "CUSTOM_BITRATE=15M"
+
 set "LAUNCHER_DIR=%~dp0"
 set "CONFIG_DIR=%LOCALAPPDATA%\dex-any-os"
 set "LEGACY_SETTINGS_FILE=%LOCALAPPDATA%\DeXonWindows\settings.txt"
-set "PRESETS=123456789A"
-set "BASE_FLAGS=--mouse=uhid --keyboard=uhid -b 25M -S --keep-active"
+set "PRESETS=123456789ACFGX"
+set "MAIN_CHOICES=%PRESETS%SE"
+set "DEFAULT_CHOICES=%PRESETS%B"
+set "BASE_FLAGS=--mouse=uhid --keyboard=uhid -S --keep-active"
 set "DEFAULT_PRESET=2"
 set "MENU_TIMEOUT=3"
+set "RETURNED_FROM_LAUNCH="
 set "MOUSE_HOTKEY=ralt"
 set "HOTKEY_OPTIONS=ralt lalt rctrl lctrl rsuper lsuper"
 set "HOTKEY_NAME_ralt=Right Alt"
@@ -34,27 +42,34 @@ call :SHOW_PRESETS
 echo   S. Settings
 echo   E. Exit
 echo.
-if "!MENU_TIMEOUT!"=="0" (
-    choice /C %PRESETS%SE /N /M "Select a mode: "
+set "ACTIVE_TIMEOUT=!MENU_TIMEOUT!"
+if defined RETURNED_FROM_LAUNCH set "ACTIVE_TIMEOUT=0"
+if "!ACTIVE_TIMEOUT!"=="0" (
+    choice /C %MAIN_CHOICES% /N /M "Select a mode: "
 ) else (
-    choice /C %PRESETS%SE /N /T !MENU_TIMEOUT! /D !DEFAULT_PRESET! /M "Select a mode (default !DEFAULT_PRESET! in !MENU_TIMEOUT! seconds): "
+    choice /C %MAIN_CHOICES% /N /T !ACTIVE_TIMEOUT! /D !DEFAULT_PRESET! /M "Select a mode (default !DEFAULT_PRESET! in !ACTIVE_TIMEOUT! seconds): "
 )
 set "SELECTION=!ERRORLEVEL!"
-if "!SELECTION!"=="12" exit /b 0
-if "!SELECTION!"=="11" goto SETTINGS
 if !SELECTION! LSS 1 goto CHOICE_ERROR
-if !SELECTION! GTR 10 goto CHOICE_ERROR
-
 set /a "PRESET_INDEX=SELECTION-1"
-set "DISPLAY_FLAGS="
+for %%I in (!PRESET_INDEX!) do set "MODE=!MAIN_CHOICES:~%%I,1!"
+if not defined MODE goto CHOICE_ERROR
+if "!MODE!"=="E" exit /b 0
+if "!MODE!"=="S" goto SETTINGS
+
 for %%I in (!PRESET_INDEX!) do set "DISPLAY_FLAGS=!DISPLAY_%%I!"
+set "VIDEO_BITRATE=25M"
+if "!MODE!"=="C" set "VIDEO_BITRATE=15M"
+if "!MODE!"=="F" set "VIDEO_BITRATE=10M"
+if "!MODE!"=="G" set "VIDEO_BITRATE=5M"
+if "!MODE!"=="X" set "VIDEO_BITRATE=!CUSTOM_BITRATE!"
 
 :LAUNCH
 if not defined SCRCPY_EXE (
     call :FIND_OR_INSTALL_SCRCPY
     if errorlevel 1 goto AFTER_LAUNCH
 )
-"!SCRCPY_EXE!" !DISPLAY_FLAGS! %BASE_FLAGS% --shortcut-mod=!MOUSE_HOTKEY!
+"!SCRCPY_EXE!" !DISPLAY_FLAGS! %BASE_FLAGS% -b "!VIDEO_BITRATE!" --shortcut-mod=!MOUSE_HOTKEY!
 if errorlevel 1 (
     echo.
     echo scrcpy stopped with exit code !ERRORLEVEL!.
@@ -66,7 +81,10 @@ echo.
 choice /C RME /N /M "[R] Retry same mode  [M] Main menu  [E] Exit: "
 set "SELECTION=!ERRORLEVEL!"
 if "!SELECTION!"=="3" exit /b 0
-if "!SELECTION!"=="2" goto MENU
+if "!SELECTION!"=="2" (
+    set "RETURNED_FROM_LAUNCH=1"
+    goto MENU
+)
 if "!SELECTION!"=="1" goto LAUNCH
 goto CHOICE_ERROR
 
@@ -100,13 +118,14 @@ echo.
 call :SHOW_PRESETS
 echo   B. Back to settings
 echo.
-choice /C %PRESETS%B /N /M "Select the default: "
+choice /C %DEFAULT_CHOICES% /N /M "Select the default: "
 set "SELECTION=!ERRORLEVEL!"
-if "!SELECTION!"=="11" goto SETTINGS
 if !SELECTION! LSS 1 goto CHOICE_ERROR
-if !SELECTION! GTR 10 goto CHOICE_ERROR
 set /a "PRESET_INDEX=SELECTION-1"
-for %%I in (!PRESET_INDEX!) do call :SAVE_SETTINGS !PRESETS:~%%I,1! !MENU_TIMEOUT! !MOUSE_HOTKEY!
+for %%I in (!PRESET_INDEX!) do set "MODE=!DEFAULT_CHOICES:~%%I,1!"
+if not defined MODE goto CHOICE_ERROR
+if "!MODE!"=="B" goto SETTINGS
+call :SAVE_SETTINGS !MODE! !MENU_TIMEOUT! !MOUSE_HOTKEY!
 goto SETTINGS
 
 :SET_TIMEOUT
@@ -156,7 +175,7 @@ set "SAVED_HOTKEY="
     set /p "NEW_TIMEOUT="
     set /p "SAVED_HOTKEY="
 )
-for %%K in (1 2 3 4 5 6 7 8 9 A) do if /i "!SAVED_PRESET!"=="%%K" set "DEFAULT_PRESET=%%K"
+for %%K in (1 2 3 4 5 6 7 8 9 A C F G X) do if /i "!SAVED_PRESET!"=="%%K" set "DEFAULT_PRESET=%%K"
 for %%K in (%HOTKEY_OPTIONS%) do if /i "!SAVED_HOTKEY!"=="%%K" set "MOUSE_HOTKEY=%%K"
 call :VALIDATE_TIMEOUT
 if not errorlevel 1 set "MENU_TIMEOUT=!NEW_TIMEOUT!"
@@ -203,6 +222,10 @@ echo   7. Mirror phone screen
 echo   8. DeX          2560x1440 / 240 DPI  - QHD ^(1440p^)
 echo   9. DeX          3840x2160 / 320 DPI  - 4K UHD
 echo   A. DeX          1440x1080 / 200 DPI  - 4:3 at 1080 pixels high
+echo   C. DeX          1920x1080 / 160 DPI  - 15 Mbps video
+echo   F. DeX          1920x1080 / 160 DPI  - 10 Mbps video
+echo   G. DeX          1920x1080 / 160 DPI  - 5 Mbps video
+echo   X. Custom DeX   !CUSTOM_RESOLUTION! / !CUSTOM_DPI! DPI  - !CUSTOM_BITRATE! video bitrate
 set "DISPLAY_0=--new-display=1920x1080/200"
 set "DISPLAY_1=--new-display=1920x1080/160"
 set "DISPLAY_2=--new-display=1920x1200/200"
@@ -213,6 +236,10 @@ set "DISPLAY_6="
 set "DISPLAY_7=--new-display=2560x1440/240"
 set "DISPLAY_8=--new-display=3840x2160/320"
 set "DISPLAY_9=--new-display=1440x1080/200"
+set "DISPLAY_10=!DISPLAY_1!"
+set "DISPLAY_11=!DISPLAY_1!"
+set "DISPLAY_12=!DISPLAY_1!"
+set "DISPLAY_13=--new-display=!CUSTOM_RESOLUTION!/!CUSTOM_DPI!"
 exit /b 0
 
 :FIND_OR_INSTALL_SCRCPY

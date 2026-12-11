@@ -7,6 +7,8 @@ Run Samsung DeX in a window on Windows, macOS, or Linux. Samsung dropped support
 
 ## Getting started
 
+Download the launcher for your operating system from the [DeX Any OS v1.0.0 release](https://github.com/jroachgit/dex-any-os/releases/tag/v1.0.0).
+
 1. Use a Galaxy device that supports DeX on an external display. Whether DeX opens on a virtual display depends on your device and One UI version.
 2. On your phone, enable **Developer options** and **USB debugging**. Connect it with a USB data cable, unlock the phone, and accept the USB debugging prompt.
 3. Follow the instructions for your operating system, then choose a display preset.
@@ -78,10 +80,18 @@ The same archive layout works with the [official macOS builds](https://github.co
 | 8 | DeX QHD (1440p, often called 2K) | 2560 × 1440 | 240 DPI |
 | 9 | DeX 4K UHD | 3840 × 2160 | 320 DPI |
 | A | DeX 4:3 at 1080 pixels high | 1440 × 1080 | 200 DPI |
+| C | DeX at 15 Mbps | 1920 × 1080 | 160 DPI |
+| F | DeX at 10 Mbps | 1920 × 1080 | 160 DPI |
+| G | DeX at 5 Mbps | 1920 × 1080 | 160 DPI |
+| X | Custom DeX | 1920 × 1080 by default | 160 DPI by default |
+
+To configure preset **X**, edit the three custom values near the top of `Dex_launch.sh` on Linux or macOS, or `Dex_launch.bat` on Windows. Enter the resolution as width and height joined by a lowercase `x` (for example, `1920x1200`), the DPI as a number (for example, `180`), and the video bitrate with an `M` suffix for Mbps (for example, `12M`). The custom preset starts at 15 Mbps. Restart the launcher after editing the values, then press **X** or save it as your default under **Settings → Change default mode**.
 
 ## Settings and controls
 
 Press **S** on the main menu to change the default preset, startup timeout, or mouse-release key. The initial preset is **2** after **3 seconds**. Set the timeout to **0** to wait indefinitely. **Restore defaults** resets all three settings.
+
+After scrcpy closes, press **M** to return to the main menu. The launcher waits for your selection for the rest of that session. Your saved countdown applies again when you restart the launcher.
 
 | OS | Settings file |
 | --- | --- |
