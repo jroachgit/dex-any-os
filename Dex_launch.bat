@@ -17,6 +17,7 @@ call :LOAD_SETTINGS
 :MENU
 cls
 echo DeX on Windows
+echo Tap Right Alt to release the mouse. Click scrcpy to capture it again.
 echo Right Alt + F: Fullscreen   Right Alt + S: Android app switcher
 echo.
 call :SHOW_PRESETS

@@ -31,7 +31,13 @@ When scrcpy is found on PATH, the launcher quietly checks the WinGet catalog onc
 
 Press **S** on the main menu to change the default preset or the startup timeout. The initial default is **2** after **3 seconds**. Set the timeout to **0** to wait indefinitely. **Restore defaults** restores both original values. The launcher saves settings to `%LOCALAPPDATA%\DeXonWindows\settings.txt`.
 
-Use **Right Alt + F** to toggle fullscreen and **Right Alt + S** for the Android app switcher. After scrcpy closes, you can retry the same mode, return to the menu, or exit. [scrcpy keyboard shortcuts](https://github.com/Genymobile/scrcpy/blob/master/doc/shortcuts.md)
+After scrcpy closes, you can retry the same mode, return to the menu, or exit.
+
+### Mouse capture and keyboard shortcuts
+
+- **Switch back to Windows.** Tap and release **Right Alt** by itself to free the mouse. Then click another window or press **Left Alt + Tab** to move keyboard focus. Click inside scrcpy to capture the mouse again. [scrcpy mouse capture](https://github.com/Genymobile/scrcpy/blob/master/doc/mouse.md#physical-mouse-simulation) · [Windows keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows)
+- **Send shortcuts to Android.** When scrcpy has keyboard focus, it forwards typing and app shortcuts such as **Ctrl+C**, **Ctrl+V**, and **Ctrl+Z** to the active Android app. Windows can intercept system shortcuts such as **Alt+Tab** and **Win+D**. [scrcpy keyboard shortcuts](https://github.com/Genymobile/scrcpy/blob/master/doc/shortcuts.md) · [Windows keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows)
+- **Control scrcpy.** Use **Right Alt + F** to toggle fullscreen, **Right Alt + S** for the Android app switcher, or **Right Alt + K** to open Android’s physical keyboard settings and match the layout to your PC. [scrcpy keyboard shortcuts](https://github.com/Genymobile/scrcpy/blob/master/doc/shortcuts.md)
 
 ## Troubleshooting
 
