@@ -46,3 +46,16 @@ After scrcpy closes, you can retry the same mode, return to the menu, or exit.
 - If scrcpy cannot find the phone, unlock it, reconnect the data cable, and check for the USB debugging prompt.
 - If 4K fails or feels slow, try QHD or Full HD. High resolutions depend on the phone’s video encoder.
 - If the virtual display opens with ordinary Android UI, your device or One UI version may handle virtual displays differently. Use **7** to check that ordinary screen mirroring works. Modes **5** and **6** hide the virtual display’s launcher and navigation UI and may appear blank until an app opens on that display. [scrcpy virtual display options](https://github.com/Genymobile/scrcpy/blob/master/doc/virtual-display.md)
+
+## Contributing
+
+Contributions are welcome, including documentation fixes, new display presets, and reports from other Galaxy devices.
+
+- If something goes wrong, include your Galaxy model, One UI version, Windows version, scrcpy version, the preset you selected, and any error shown in the launcher. [Open an issue](https://github.com/jroachgit/DeXonWindows/issues/new)
+- If you have a fix or improvement, describe what changed and how you tested it. [Open a pull request](https://github.com/jroachgit/DeXonWindows/compare)
+
+## Licence and credits
+
+The launcher and its documentation are released under the MIT License. [Full licence text](LICENSE)
+
+DeX on Windows uses scrcpy, developed by Genymobile and its contributors and released under the Apache License 2.0. [scrcpy project](https://github.com/Genymobile/scrcpy) · [scrcpy licence](https://github.com/Genymobile/scrcpy/blob/master/LICENSE)
