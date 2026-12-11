@@ -1,6 +1,8 @@
-# DeX on Windows
+# DeX Any OS
 
 Run Samsung DeX in a window on your Windows PC with a single batch launcher. Samsung dropped support for the much-loved native **DeX for PC** app on Galaxy devices running One UI 7 and later. This launcher uses [scrcpy](https://github.com/Genymobile/scrcpy) to create a virtual external monitor on your Galaxy device, emulating an attached display. The phone runs DeX on that display and scrcpy streams it to Windows, where you can control it with your keyboard and mouse. [Samsung’s DeX for PC support notice](https://www.samsung.com/au/support/apps-services/changes-connecting-mobile-devices-to-pc/)
+
+The current launcher is a Windows batch file. scrcpy also runs on macOS and Linux. [scrcpy platform support](https://github.com/Genymobile/scrcpy#get-the-app)
 
 > [!TIP]
 > **Tap Right Alt to get your mouse back.** If the pointer is stuck inside DeX, press and release **Right Alt** by itself. Then click another Windows window or press **Left Alt + Tab** to switch apps. Click inside scrcpy when you want to control DeX again. [scrcpy mouse capture](https://github.com/Genymobile/scrcpy/blob/master/doc/mouse.md#physical-mouse-simulation)
@@ -51,11 +53,11 @@ After scrcpy closes, you can retry the same mode, return to the menu, or exit.
 
 Contributions are welcome, including documentation fixes, new display presets, and reports from other Galaxy devices.
 
-- If something goes wrong, include your Galaxy model, One UI version, Windows version, scrcpy version, the preset you selected, and any error shown in the launcher. [Open an issue](https://github.com/jroachgit/DeXonWindows/issues/new)
-- If you have a fix or improvement, describe what changed and how you tested it. [Open a pull request](https://github.com/jroachgit/DeXonWindows/compare)
+- If something goes wrong, include your Galaxy model, One UI version, Windows version, scrcpy version, the preset you selected, and any error shown in the launcher. [Open an issue](https://github.com/jroachgit/dex-any-os/issues/new)
+- If you have a fix or improvement, describe what changed and how you tested it. [Open a pull request](https://github.com/jroachgit/dex-any-os/compare)
 
 ## Licence and credits
 
 The launcher and its documentation are released under the MIT License. [Full licence text](LICENSE)
 
-DeX on Windows uses scrcpy, developed by Genymobile and its contributors and released under the Apache License 2.0. [scrcpy project](https://github.com/Genymobile/scrcpy) · [scrcpy licence](https://github.com/Genymobile/scrcpy/blob/master/LICENSE)
+DeX Any OS uses scrcpy, developed by Genymobile and its contributors and released under the Apache License 2.0. [scrcpy project](https://github.com/Genymobile/scrcpy) · [scrcpy licence](https://github.com/Genymobile/scrcpy/blob/master/LICENSE)
