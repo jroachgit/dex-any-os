@@ -1,5 +1,7 @@
 /*
+!/.gitattributes
 !/.gitignore
 !/Dex_launch.bat
+!/Dex_launch.sh
 !/LICENSE
 !/README.md

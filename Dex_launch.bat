@@ -6,9 +6,17 @@ color 0B
 set "LAUNCHER_DIR=%~dp0"
 set "CONFIG_DIR=%LOCALAPPDATA%\DeXonWindows"
 set "PRESETS=123456789A"
-set "BASE_FLAGS=--mouse=uhid --keyboard=uhid --shortcut-mod=ralt -b 25M -S --keep-active"
+set "BASE_FLAGS=--mouse=uhid --keyboard=uhid -b 25M -S --keep-active"
 set "DEFAULT_PRESET=2"
 set "MENU_TIMEOUT=3"
+set "MOUSE_HOTKEY=ralt"
+set "HOTKEY_OPTIONS=ralt lalt rctrl lctrl rsuper lsuper"
+set "HOTKEY_NAME_ralt=Right Alt"
+set "HOTKEY_NAME_lalt=Left Alt"
+set "HOTKEY_NAME_rctrl=Right Ctrl"
+set "HOTKEY_NAME_lctrl=Left Ctrl"
+set "HOTKEY_NAME_rsuper=Right Windows"
+set "HOTKEY_NAME_lsuper=Left Windows"
 set "SCRCPY_EXE="
 
 setlocal EnableDelayedExpansion
@@ -17,8 +25,9 @@ call :LOAD_SETTINGS
 :MENU
 cls
 echo DeX on Windows
-echo Tap Right Alt to release the mouse. Click scrcpy to capture it again.
-echo Right Alt + F: Fullscreen   Right Alt + S: Android app switcher
+call :GET_HOTKEY_NAME
+echo Tap !HOTKEY_NAME! to release the mouse. Click scrcpy to capture it again.
+echo !HOTKEY_NAME! + F: Fullscreen   !HOTKEY_NAME! + S: Android app switcher
 echo.
 call :SHOW_PRESETS
 echo   S. Settings
@@ -44,7 +53,7 @@ if not defined SCRCPY_EXE (
     call :FIND_OR_INSTALL_SCRCPY
     if errorlevel 1 goto AFTER_LAUNCH
 )
-"!SCRCPY_EXE!" !DISPLAY_FLAGS! %BASE_FLAGS%
+"!SCRCPY_EXE!" !DISPLAY_FLAGS! %BASE_FLAGS% --shortcut-mod=!MOUSE_HOTKEY!
 if errorlevel 1 (
     echo.
     echo scrcpy stopped with exit code !ERRORLEVEL!.
@@ -64,18 +73,21 @@ goto CHOICE_ERROR
 cls
 echo Launcher settings
 echo.
+call :GET_HOTKEY_NAME
 echo   D. Change default mode ^(current: !DEFAULT_PRESET!^)
 echo   T. Change timeout ^(current: !MENU_TIMEOUT! seconds, 0 means wait^)
+echo   K. Change mouse-release key ^(current: !HOTKEY_NAME!^)
 echo   R. Restore defaults
 echo   B. Back to main menu
 echo.
-choice /C DTRB /N /M "Select a setting: "
+choice /C DTKRB /N /M "Select a setting: "
 set "SELECTION=!ERRORLEVEL!"
-if "!SELECTION!"=="4" goto MENU
-if "!SELECTION!"=="3" (
-    call :SAVE_SETTINGS 2 3
+if "!SELECTION!"=="5" goto MENU
+if "!SELECTION!"=="4" (
+    call :SAVE_SETTINGS 2 3 ralt
     goto SETTINGS
 )
+if "!SELECTION!"=="3" goto SET_HOTKEY
 if "!SELECTION!"=="2" goto SET_TIMEOUT
 if "!SELECTION!"=="1" goto SET_DEFAULT
 goto CHOICE_ERROR
@@ -93,7 +105,7 @@ if "!SELECTION!"=="11" goto SETTINGS
 if !SELECTION! LSS 1 goto CHOICE_ERROR
 if !SELECTION! GTR 10 goto CHOICE_ERROR
 set /a "PRESET_INDEX=SELECTION-1"
-for %%I in (!PRESET_INDEX!) do call :SAVE_SETTINGS !PRESETS:~%%I,1! !MENU_TIMEOUT!
+for %%I in (!PRESET_INDEX!) do call :SAVE_SETTINGS !PRESETS:~%%I,1! !MENU_TIMEOUT! !MOUSE_HOTKEY!
 goto SETTINGS
 
 :SET_TIMEOUT
@@ -105,18 +117,44 @@ if errorlevel 1 (
     echo Enter a whole number from 0 to 999 without leading zeros.
     goto SET_TIMEOUT
 )
-call :SAVE_SETTINGS !DEFAULT_PRESET! !NEW_TIMEOUT!
+call :SAVE_SETTINGS !DEFAULT_PRESET! !NEW_TIMEOUT! !MOUSE_HOTKEY!
 goto SETTINGS
+
+:SET_HOTKEY
+cls
+echo Choose the key to release the mouse and to use with scrcpy shortcuts.
+echo.
+set "HOTKEY_INDEX=0"
+for %%K in (%HOTKEY_OPTIONS%) do (
+    set /a HOTKEY_INDEX+=1
+    echo   !HOTKEY_INDEX!. !HOTKEY_NAME_%%K!
+)
+echo   B. Back to settings
+echo.
+choice /C 123456B /N /M "Select the mouse-release key: "
+set "SELECTION=!ERRORLEVEL!"
+if "!SELECTION!"=="7" goto SETTINGS
+if !SELECTION! LSS 1 goto CHOICE_ERROR
+if !SELECTION! GTR 6 goto CHOICE_ERROR
+for /f "tokens=%SELECTION%" %%K in ("%HOTKEY_OPTIONS%") do call :SAVE_SETTINGS !DEFAULT_PRESET! !MENU_TIMEOUT! %%K
+goto SETTINGS
+
+:GET_HOTKEY_NAME
+for %%K in (!MOUSE_HOTKEY!) do set "HOTKEY_NAME=!HOTKEY_NAME_%%K!"
+exit /b 0
 
 :LOAD_SETTINGS
 if not exist "!CONFIG_DIR!\settings.txt" exit /b 0
 set "SAVED_PRESET="
 set "NEW_TIMEOUT="
+set "SAVED_HOTKEY="
 <"!CONFIG_DIR!\settings.txt" (
     set /p "SAVED_PRESET="
     set /p "NEW_TIMEOUT="
+    set /p "SAVED_HOTKEY="
 )
 for %%K in (1 2 3 4 5 6 7 8 9 A) do if /i "!SAVED_PRESET!"=="%%K" set "DEFAULT_PRESET=%%K"
+for %%K in (%HOTKEY_OPTIONS%) do if /i "!SAVED_HOTKEY!"=="%%K" set "MOUSE_HOTKEY=%%K"
 call :VALIDATE_TIMEOUT
 if not errorlevel 1 set "MENU_TIMEOUT=!NEW_TIMEOUT!"
 exit /b 0
@@ -136,11 +174,13 @@ set "TEMP_SETTINGS=!CONFIG_DIR!\settings-!RANDOM!-!RANDOM!.tmp"
 >"!TEMP_SETTINGS!" (
     echo(%~1
     echo(%~2
+    echo(%~3
 ) || goto SAVE_ERROR
 move /y "!TEMP_SETTINGS!" "!CONFIG_DIR!\settings.txt" >nul
 if errorlevel 1 goto SAVE_ERROR
 set "DEFAULT_PRESET=%~1"
 set "MENU_TIMEOUT=%~2"
+set "MOUSE_HOTKEY=%~3"
 exit /b 0
 
 :SAVE_ERROR
